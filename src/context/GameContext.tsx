@@ -7,7 +7,7 @@ import { assignUnique, pickRandom, pickUniqueIndices } from '../utils/random';
 
 export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 20;
-export const MIN_IMPOSTERS = 1;
+export const MIN_IMPOSTERS = 0;
 export const CHAOS_MAX_RATIO = 0.5;
 
 const allCategoryIds = categories.map((c) => c.id);
@@ -22,7 +22,7 @@ function defaultPlayerNames(count: number): string[] {
  * randomize within.
  */
 export function getMaxChaosImposters(playerCount: number): number {
-  return Math.max(MIN_IMPOSTERS, Math.floor(playerCount * CHAOS_MAX_RATIO));
+  return Math.max(1, Math.floor(playerCount * CHAOS_MAX_RATIO));
 }
 
 /**
@@ -330,6 +330,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       const max = getMaxChaosImposters(playerCount);
       return max > 1 ? `Chaos Mode (1–${max})` : 'Chaos Mode';
     }
+    if (imposterCount === 0) return '??? Imposters';
     return `${imposterCount} Imposter${imposterCount > 1 ? 's' : ''}`;
   }, [state.settings]);
 

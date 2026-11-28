@@ -85,17 +85,26 @@ export default function ResultsScreen({ navigation }: Props) {
             <Ionicons name="skull" size={30} color={colors.danger} />
           </View>
           <Text style={styles.gameOver}>GAME OVER</Text>
-          <Text style={styles.impostersWereLabel}>
-            THE IMPOSTER{imposters.length > 1 ? 'S' : ''} WERE...
-          </Text>
-          <View style={styles.impostersRow}>
-            {imposters.map((p) => (
-              <View key={p.id} style={styles.imposterChip}>
-                <AvatarDisplay avatarId={p.avatarId} size="sm" highlighted />
-                <Text style={styles.imposterChipText}>{p.name}</Text>
+          {imposters.length === 0 ? (
+            <>
+              <Text style={styles.impostersWereLabel}>THERE WERE NO IMPOSTERS</Text>
+              <Text style={styles.noImposterText}>Everyone was innocent!! 😈</Text>
+            </>
+          ) : (
+            <>
+              <Text style={styles.impostersWereLabel}>
+                {imposters.length === 1 ? 'THE IMPOSTER WAS...' : 'THE IMPOSTERS WERE...'}
+              </Text>
+              <View style={styles.impostersRow}>
+                {imposters.map((p) => (
+                  <View key={p.id} style={styles.imposterChip}>
+                    <AvatarDisplay avatarId={p.avatarId} size="sm" highlighted />
+                    <Text style={styles.imposterChipText}>{p.name}</Text>
+                  </View>
+                ))}
               </View>
-            ))}
-          </View>
+            </>
+          )}
 
           <View style={styles.divider} />
 
@@ -168,6 +177,12 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'center',
     gap: spacing.sm,
+  },
+  noImposterText: {
+    color: colors.textPrimary,
+    fontSize: fontSizes.md,
+    fontWeight: fontWeights.semibold,
+    textAlign: 'center',
   },
   imposterChip: {
     flexDirection: 'row',
