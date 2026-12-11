@@ -9,6 +9,7 @@ export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 20;
 export const MIN_IMPOSTERS = 0;
 export const CHAOS_MAX_RATIO = 0.5;
+export const RECENT_WORDS_LIMIT = 20;
 
 const allCategoryIds = categories.map((c) => c.id);
 
@@ -44,6 +45,7 @@ const initialState: GameState = {
   secretWord: '',
   secretCategoryId: null,
   currentPlayerIndex: 0,
+  recentWords: [],
   settings: {
     playerCount: MIN_PLAYERS,
     imposterCount: 1,
@@ -180,10 +182,28 @@ function reducer(state: GameState, action: Action): GameState {
     case 'PLAY_AGAIN': {
       const resolvedCategoryIds = resolveCategoryIds(state.settings.selectedCategoryIds);
       const pool = getEntityPool(resolvedCategoryIds);
-      // Pick the word and its hint category together so they can never end up
-      // mismatched when multiple categories are selected.
+      // 1. Memory: skip anything played in the last 20 rounds.
+      let candidates = pool.filter((e) => !state.recentWords.includes(e.word));
+
+      // Pool too small (fewer than ~21 words)? Relax gradually: only avoid the
+      // most recent word, and if even that leaves nothing, use the whole pool.
+      if (candidates.length === 0) {
+        const lastWord = state.recentWords[state.recentWords.length - 1];
+        candidates = pool.filter((e) => e.word !== lastWord);
+      }
+      if (candidates.length === 0) candidates = pool;
+
+      // 2. Double draw: pick one, throw it away, then pick again from the rest.
+      const discarded = candidates.length > 1 ? pickRandom(candidates) : null;
+      const afterDiscard = discarded
+        ? candidates.filter((e) => e.word !== discarded.word)
+        : candidates;
+      const drawFrom = afterDiscard.length > 0 ? afterDiscard : candidates;
+
       const chosenEntry =
-        pool.length > 0 ? pickRandom(pool) : { word: 'Mystery', categoryId: resolvedCategoryIds[0] ?? null };
+        drawFrom.length > 0
+          ? pickRandom(drawFrom)
+          : { word: 'Mystery', categoryId: resolvedCategoryIds[0] ?? null };
       const secretWord = chosenEntry.word;
       const secretCategoryId = chosenEntry.categoryId;
       const names =
@@ -198,6 +218,7 @@ function reducer(state: GameState, action: Action): GameState {
         secretWord,
         secretCategoryId,
         currentPlayerIndex: 0,
+        recentWords: [...state.recentWords, secretWord].slice(-RECENT_WORDS_LIMIT),
         phase: 'reveal' as GamePhase,
       };
     }
@@ -222,6 +243,7 @@ function reducer(state: GameState, action: Action): GameState {
       return {
         ...initialState,
         settings: state.settings,
+        recentWords: state.recentWords,
       };
     }
     default:

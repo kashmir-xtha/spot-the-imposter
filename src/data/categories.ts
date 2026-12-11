@@ -10,6 +10,7 @@ export const categories: Category[] = [
   // ENTERTAINMENT
   { id: 'movies', label: 'Movies', icon: '🎬', group: 'Entertainment' },
   { id: 'tv_shows', label: 'TV Shows', icon: '📺', group: 'Entertainment' },
+  { id: 'anime', label: 'Anime', icon: '🍥', group: 'Entertainment' },
   { id: 'cartoon_characters', label: 'Cartoon Characters', icon: '🐰', group: 'Entertainment' },
   { id: 'video_games', label: 'Video Games', icon: '🎮', group: 'Entertainment' },
   { id: 'superheroes_villains', label: 'Superheroes & Villains', icon: '🦸', group: 'Entertainment' },
