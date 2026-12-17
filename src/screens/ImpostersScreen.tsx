@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -19,8 +19,8 @@ import {
 type Props = NativeStackScreenProps<RootStackParamList, 'Imposters'>;
 
 export default function ImpostersScreen({ navigation }: Props) {
-  const { state, setImposterCount, setChaosMode } = useGame();
-  const { imposterCount, playerCount, chaosMode } = state.settings;
+  const { state, setImposterCount, setChaosMode, setImposterHint } = useGame();
+  const { imposterCount, playerCount, chaosMode, imposterHint } = state.settings;
   const maxChaosImposters = getMaxChaosImposters(playerCount);
 
   return (
@@ -30,6 +30,34 @@ export default function ImpostersScreen({ navigation }: Props) {
         <Pressable onPress={() => navigation.goBack()} hitSlop={12}>
           <Ionicons name="close" size={26} color={colors.textSecondary} />
         </Pressable>
+      </View>
+
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+      <View style={styles.chaosCard}>
+        <View style={styles.chaosRow}>
+          <View style={styles.chaosIconWrap}>
+            <Ionicons
+              name="bulb"
+              size={20}
+              color={imposterHint ? colors.gold : colors.textSecondary}
+            />
+          </View>
+          <View style={styles.chaosTextWrap}>
+            <Text style={styles.chaosTitle}>IMPOSTER HINT</Text>
+            <Text style={styles.chaosSubtitle}>Give imposters a related word</Text>
+          </View>
+          <Switch
+            value={imposterHint}
+            onValueChange={setImposterHint}
+            trackColor={{ false: colors.cardBorder, true: colors.cardBorder }}
+            thumbColor={imposterHint ? colors.gold : colors.textMuted}
+            ios_backgroundColor={colors.cardBorder}
+          />
+        </View>
       </View>
 
       <View style={[styles.chaosCard, chaosMode && styles.chaosCardActive]}>
@@ -94,6 +122,8 @@ export default function ImpostersScreen({ navigation }: Props) {
         </>
       )}
 
+      </ScrollView>
+
       <View style={styles.footer}>
         <PrimaryButton label="Done" onPress={() => navigation.goBack()} />
       </View>
@@ -119,6 +149,12 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.xl,
     fontWeight: fontWeights.heavy,
     letterSpacing: letterSpacing.wide,
+  },
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
   },
   chaosCard: {
     backgroundColor: colors.card,

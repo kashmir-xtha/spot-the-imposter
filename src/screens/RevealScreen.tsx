@@ -6,6 +6,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { useGame } from '../context/GameContext';
 import { getCategoryById } from '../data/categories';
+import { getHint } from '../data/hints';
 import PlayerProgress from '../components/PlayerProgress';
 import RevealCard from '../components/RevealCard';
 import RoleReveal from '../components/RoleReveal';
@@ -25,6 +26,11 @@ export default function RevealScreen({ navigation }: Props) {
   const isLastPlayer = currentPlayerIndex === players.length - 1;
   const category = secretCategoryId ? getCategoryById(secretCategoryId) : undefined;
   const categoryLabel = category ? category.label : 'Mystery';
+
+  const hintWord =
+    state.settings.imposterHint && secretCategoryId
+      ? getHint(secretCategoryId, secretWord)
+      : undefined;
 
   if (!currentPlayer) {
     return null;
@@ -88,7 +94,7 @@ export default function RevealScreen({ navigation }: Props) {
         />
 
         <RevealCard revealed={revealed} onPress={() => setRevealed(true)}>
-          <RoleReveal role={currentPlayer.role} secretWord={secretWord} categoryLabel={categoryLabel} />
+          <RoleReveal role={currentPlayer.role} secretWord={secretWord} categoryLabel={categoryLabel} hintWord={hintWord} />
         </RevealCard>
 
         {revealed ? (
