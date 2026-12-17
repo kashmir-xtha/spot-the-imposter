@@ -35,6 +35,8 @@ export type GameSettings = {
    * Nobody knows the no. of imposters.
    */
   chaosMode: boolean;
+  /** When true, imposters also see a hint word (see data/hints.ts). */
+  imposterHint: boolean;
 };
 
 export type GamePhase =

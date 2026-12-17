@@ -8,9 +8,11 @@ type Props = {
   role: PlayerRole;
   secretWord: string;
   categoryLabel: string;
+  /** Shown to imposters only. */
+  hintWord?: string;
 };
 
-export default function RoleReveal({ role, secretWord, categoryLabel }: Props) {
+export default function RoleReveal({ role, secretWord, categoryLabel, hintWord }: Props) {
   const isImposter = role === 'imposter';
 
   return (
@@ -32,6 +34,14 @@ export default function RoleReveal({ role, secretWord, categoryLabel }: Props) {
               {' '}CATEGORY: <Text style={styles.categoryPillStrong}>{categoryLabel}</Text>
             </Text>
           </View>
+          {hintWord ? (
+            <>
+              <Text style={[styles.label, styles.hintLabel]}>YOUR HINT</Text>
+              <Text style={styles.word} numberOfLines={1} adjustsFontSizeToFit>
+                {hintWord}
+              </Text>
+            </>
+          ) : null}
           <Text style={styles.hint}>
             You don't know the secret word — blend in, drop believable hints, and try to figure
             it out before anyone suspects you.
@@ -57,6 +67,9 @@ export default function RoleReveal({ role, secretWord, categoryLabel }: Props) {
 }
 
 const styles = StyleSheet.create({
+  hintLabel: {
+    marginTop: spacing.lg,
+  },
   card: {
     backgroundColor: colors.card,
     borderRadius: radius.xl,

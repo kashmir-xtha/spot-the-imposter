@@ -52,6 +52,7 @@ const initialState: GameState = {
     selectedCategoryIds: [ALL_CATEGORIES_ID],
     playerNames: defaultPlayerNames(MIN_PLAYERS),
     chaosMode: false,
+    imposterHint: false,
   },
   phase: 'setup',
 };
@@ -61,6 +62,7 @@ type Action =
   | { type: 'SET_PLAYER_NAME'; index: number; name: string }
   | { type: 'SET_IMPOSTER_COUNT'; count: number }
   | { type: 'SET_CHAOS_MODE'; enabled: boolean }
+  | { type: 'SET_IMPOSTER_HINT'; enabled: boolean }
   | { type: 'TOGGLE_CATEGORY'; id: string }
   | { type: 'SELECT_ALL_CATEGORIES' }
   | { type: 'START_GAME' }
@@ -144,6 +146,12 @@ function reducer(state: GameState, action: Action): GameState {
       return {
         ...state,
         settings: { ...state.settings, chaosMode: action.enabled },
+      };
+    }
+    case 'SET_IMPOSTER_HINT': {
+      return {
+        ...state,
+        settings: { ...state.settings, imposterHint: action.enabled },
       };
     }
     case 'TOGGLE_CATEGORY': {
@@ -256,6 +264,7 @@ type GameContextValue = {
   setPlayerCount: (count: number) => void;
   setImposterCount: (count: number) => void;
   setChaosMode: (enabled: boolean) => void;
+  setImposterHint: (enabled: boolean) => void;
   toggleCategory: (id: string) => void;
   selectAllCategories: () => void;
   setPlayerName: (index: number, name: string) => void;
@@ -286,6 +295,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
   const setChaosMode = useCallback((enabled: boolean) => {
     dispatch({ type: 'SET_CHAOS_MODE', enabled });
+  }, []);
+
+  const setImposterHint = useCallback((enabled: boolean) => {
+    dispatch({ type: 'SET_IMPOSTER_HINT', enabled });
   }, []);
 
   const toggleCategory = useCallback((id: string) => {
@@ -361,6 +374,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     setPlayerCount,
     setImposterCount,
     setChaosMode,
+    setImposterHint,
     toggleCategory,
     selectAllCategories,
     setPlayerName,
