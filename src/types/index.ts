@@ -51,6 +51,8 @@ export type GameState = {
   secretCategoryId: CategoryId | null;
   currentPlayerIndex: number;
   recentWords: string[];
+  secretHint: string | null;
+  usedHints: Record<string, string[]>;
   settings: GameSettings;
   phase: GamePhase;
 };

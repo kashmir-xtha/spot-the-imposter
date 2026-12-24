@@ -3,6 +3,7 @@ import { GamePhase, GameSettings, GameState, Player } from '../types';
 import { avatars } from '../data/avatars';
 import { ALL_CATEGORIES_ID, categories } from '../data/categories';
 import { getEntityPool } from '../data/entities';
+import { hintKey, pickHint } from '../data/hints';
 import { assignUnique, pickRandom, pickUniqueIndices } from '../utils/random';
 
 export const MIN_PLAYERS = 3;
@@ -46,6 +47,8 @@ const initialState: GameState = {
   secretCategoryId: null,
   currentPlayerIndex: 0,
   recentWords: [],
+  secretHint: null,
+  usedHints: {},
   settings: {
     playerCount: MIN_PLAYERS,
     imposterCount: 1,
@@ -219,12 +222,26 @@ function reducer(state: GameState, action: Action): GameState {
           ? state.settings.playerNames
           : defaultPlayerNames(state.settings.playerCount);
       const { players } = buildPlayers(names, resolveImposterCount(state.settings));
+      // Pick ONE hint for the whole round (every imposter gets the same one),
+      // avoiding hints this word has already used in earlier rounds.
+      let secretHint: string | null = null;
+      let usedHints = state.usedHints;
+      if (state.settings.imposterHint && secretCategoryId) {
+        const key = hintKey(secretCategoryId, secretWord);
+        const picked = pickHint(secretCategoryId, secretWord, state.usedHints[key] ?? []);
+        secretHint = picked.hint;
+        if (picked.hint) {
+          usedHints = { ...state.usedHints, [key]: picked.usedForWord };
+        }
+      }
 
       return {
         ...state,
         players,
         secretWord,
         secretCategoryId,
+        secretHint,
+        usedHints,
         currentPlayerIndex: 0,
         recentWords: [...state.recentWords, secretWord].slice(-RECENT_WORDS_LIMIT),
         phase: 'reveal' as GamePhase,
@@ -252,6 +269,7 @@ function reducer(state: GameState, action: Action): GameState {
         ...initialState,
         settings: state.settings,
         recentWords: state.recentWords,
+        usedHints: state.usedHints,
       };
     }
     default:

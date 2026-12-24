@@ -6,7 +6,6 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { useGame } from '../context/GameContext';
 import { getCategoryById } from '../data/categories';
-import { getHint } from '../data/hints';
 import PlayerProgress from '../components/PlayerProgress';
 import RevealCard from '../components/RevealCard';
 import RoleReveal from '../components/RoleReveal';
@@ -27,10 +26,8 @@ export default function RevealScreen({ navigation }: Props) {
   const category = secretCategoryId ? getCategoryById(secretCategoryId) : undefined;
   const categoryLabel = category ? category.label : 'Mystery';
 
-  const hintWord =
-    state.settings.imposterHint && secretCategoryId
-      ? getHint(secretCategoryId, secretWord)
-      : undefined;
+  // Chosen once when the game starts (see GameContext), shared by all imposters.
+  const hintWord = state.secretHint ?? undefined;
 
   if (!currentPlayer) {
     return null;
