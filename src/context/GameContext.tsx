@@ -34,6 +34,10 @@ export function getMaxChaosImposters(playerCount: number): number {
  * happens the moment the game starts.
  */
 function resolveImposterCount(settings: GameSettings): number {
+  if (settings.chaosMode && settings.extremeMode) {
+    // Extreme Chaos: anywhere from 0 to ALL players (both ends inclusive).
+    return Math.floor(Math.random() * (settings.playerCount + 1));
+  }
   if (settings.chaosMode) {
     const max = getMaxChaosImposters(settings.playerCount);
     return Math.floor(Math.random() * max) + 1;
@@ -55,6 +59,7 @@ const initialState: GameState = {
     selectedCategoryIds: [ALL_CATEGORIES_ID],
     playerNames: defaultPlayerNames(MIN_PLAYERS),
     chaosMode: false,
+    extremeMode: false,
     imposterHint: false,
   },
   phase: 'setup',
@@ -65,6 +70,7 @@ type Action =
   | { type: 'SET_PLAYER_NAME'; index: number; name: string }
   | { type: 'SET_IMPOSTER_COUNT'; count: number }
   | { type: 'SET_CHAOS_MODE'; enabled: boolean }
+  | { type: 'SET_EXTREME_MODE'; enabled: boolean }
   | { type: 'SET_IMPOSTER_HINT'; enabled: boolean }
   | { type: 'TOGGLE_CATEGORY'; id: string }
   | { type: 'SELECT_ALL_CATEGORIES' }
@@ -149,6 +155,12 @@ function reducer(state: GameState, action: Action): GameState {
       return {
         ...state,
         settings: { ...state.settings, chaosMode: action.enabled },
+      };
+    }
+    case 'SET_EXTREME_MODE': {
+      return {
+        ...state,
+        settings: { ...state.settings, extremeMode: action.enabled },
       };
     }
     case 'SET_IMPOSTER_HINT': {
@@ -282,6 +294,7 @@ type GameContextValue = {
   setPlayerCount: (count: number) => void;
   setImposterCount: (count: number) => void;
   setChaosMode: (enabled: boolean) => void;
+  setExtremeMode: (enabled: boolean) => void;
   setImposterHint: (enabled: boolean) => void;
   toggleCategory: (id: string) => void;
   selectAllCategories: () => void;
@@ -313,6 +326,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
   const setChaosMode = useCallback((enabled: boolean) => {
     dispatch({ type: 'SET_CHAOS_MODE', enabled });
+  }, []);
+
+  const setExtremeMode = useCallback((enabled: boolean) => {
+    dispatch({ type: 'SET_EXTREME_MODE', enabled });
   }, []);
 
   const setImposterHint = useCallback((enabled: boolean) => {
@@ -378,7 +395,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   }, [state.settings]);
 
   const imposterLabel = useMemo(() => {
-    const { chaosMode, imposterCount, playerCount } = state.settings;
+    const { chaosMode, extremeMode, imposterCount, playerCount } = state.settings;
+    if (chaosMode && extremeMode) return `Extreme Chaos (0–${playerCount})`;
     if (chaosMode) {
       const max = getMaxChaosImposters(playerCount);
       return max > 1 ? `Chaos Mode (1–${max})` : 'Chaos Mode';
@@ -392,6 +410,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     setPlayerCount,
     setImposterCount,
     setChaosMode,
+    setExtremeMode,
     setImposterHint,
     toggleCategory,
     selectAllCategories,

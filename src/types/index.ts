@@ -35,6 +35,11 @@ export type GameSettings = {
    * Nobody knows the no. of imposters.
    */
   chaosMode: boolean;
+    /**
+   * Only applies while chaosMode is on. When true, the imposter count is
+   * randomized from 0 up to ALL players (instead of 1 to 50%).
+   */
+  extremeMode: boolean;
   /** When true, imposters also see a hint word (see data/hints.ts). */
   imposterHint: boolean;
 };
